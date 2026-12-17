@@ -2,7 +2,7 @@
 
 Toutes les modifications notables sont consignées dans ce fichier. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec des versions sémantiques.
 
-## [Non publié]
+## [1.1.3] - 2026-12-17
 
 ### Fixed
 - Les surcharges manuelles du calculateur, du simulateur de tranche et des paramètres sont resynchronisées au changement de compteur ou de paramètres distants, au lieu de rester figées sur les valeurs d’un autre contexte.

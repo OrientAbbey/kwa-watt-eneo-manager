@@ -77,6 +77,7 @@ Si les deux jeux de secrets existent, **B est utilisée**.
 
 | Version | Date | Contenu |
 |---|---|---|
+| `v1.1.4` | 2026-12-17 | Migration du build Android vers Gradle 9.9.4 / AGP 9.5.3, sans avertissement CI. Détails dans [`CHANGELOG.md`](../CHANGELOG.md) et [`docs/REVUE-2026-12-17.md`](./REVUE-2026-12-17.md). |
 | `v1.1.3` | 2026-12-17 | Resynchronisation des formulaires, file d’exécution des rappels et actions GitHub modernisées. Détails dans [`CHANGELOG.md`](../CHANGELOG.md) et [`docs/REVUE-2026-12-17.md`](./REVUE-2026-12-17.md). |
 | `v1.1.2` | 2026-12-17 | Correctifs du calculateur, de l’import et du mois local ; sécurité npm renforcée (0 critique). Détails dans [`CHANGELOG.md`](../CHANGELOG.md) et [`docs/REVUE-2026-12-17.md`](./REVUE-2026-12-17.md). |
 | `v1.1.1` | 2026-11-18 | Maintenance des dépendances, nettoyage des outils et réduction des alertes npm (0 critique). Détails dans [`CHANGELOG.md`](../CHANGELOG.md) et [`docs/PLAN-MISE-A-JOUR-ET-NETTOYAGE.md`](./PLAN-MISE-A-JOUR-ET-NETTOYAGE.md). |

@@ -2,7 +2,7 @@
 
 Toutes les modifications notables sont consignées dans ce fichier. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec des versions sémantiques.
 
-## [Non publié]
+## [1.1.4] - 2026-12-17
 
 ### Changed
 - Migration du build Android : Gradle 9.9.4 (wrapper officiel), Android Gradle Plugin 9.5.3 et google-services 4.6.0. Cela supprime l’avertissement CI « Gradle out of date ».

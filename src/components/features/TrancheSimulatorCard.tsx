@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/Card";
 import { useApp } from "../../store/AppContext";
@@ -20,6 +20,8 @@ export default function TrancheSimulatorCard() {
   );
 
   const [planned, setPlanned] = useState<string>(thisMonthActual ? String(thisMonthActual) : "");
+  // La valeur proposée suit le compteur actif et les données synchronisées, sauf saisie manuelle entre deux.
+  useEffect(() => { setPlanned(thisMonthActual ? String(thisMonthActual) : ""); }, [currentMeter.id, thisMonthActual]);
   const kwh = parseFloat(planned);
   const sim = useMemo(
     () => (Number.isFinite(kwh) && kwh >= 0 ? simulateNextTranche(previous, kwh, state.settings.clientType, state.settings.tariffs) : null),

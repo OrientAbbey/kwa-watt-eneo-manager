@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../../store/AppContext';
 import { calculateKwh, calculatePrice, calculateAverageConsumption } from '../../lib/eneo';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
@@ -35,6 +35,13 @@ export default function CalculatorView() {
   const [manualClientType, setManualClientType] = useState<"residential" | "professional">(state.settings.clientType ?? "residential");
   const [manualTva, setManualTva] = useState<string>((state.settings.tva ?? 19.25).toString());
   const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // Les surcharges sont locales à la session, mais doivent suivre le compteur actif et les
+  // valeurs recalculées/remotées : sans cela, on calcule avec les chiffres d'un autre compteur.
+  useEffect(() => { setManualCumul((autoCumulConsom ?? 0).toString()); }, [currentMeter.id, autoCumulConsom]);
+  useEffect(() => { setManualAverage((autoAverage6Months ?? 0).toString()); }, [currentMeter.id, autoAverage6Months]);
+  useEffect(() => { setManualClientType(state.settings.clientType ?? 'residential'); }, [currentMeter.id, state.settings.clientType]);
+  useEffect(() => { setManualTva((state.settings.tva ?? 19.25).toString()); }, [currentMeter.id, state.settings.tva]);
 
   const parsedCumul = parseFloat(manualCumul) || 0;
   const parsedAverage = parseFloat(manualAverage) || 0;

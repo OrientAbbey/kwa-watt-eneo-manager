@@ -6,8 +6,10 @@ import { INITIAL_STATE } from "../../constants";
 import { DEFAULT_REMOTE_CONFIG } from "../../lib/remoteConfigSchema";
 import { MONETARY_UNIT } from "../../lib/utils";
 
+const ctx = vi.hoisted(() => ({ meterId: "default-meter" }));
+
 vi.mock("../../store/AppContext", () => ({
-  useApp: () => ({ state: INITIAL_STATE, currentMeter: INITIAL_STATE.meters[0] }),
+  useApp: () => ({ state: INITIAL_STATE, currentMeter: { ...INITIAL_STATE.meters[0], id: ctx.meterId } }),
 }));
 vi.mock("../../store/RemoteConfigContext", () => ({
   useRemoteConfig: () => ({ config: DEFAULT_REMOTE_CONFIG }),
@@ -50,5 +52,20 @@ describe("CalculatorView : bascule kWh / montant", () => {
     fireEvent.click(screen.getByRole("button", { name: `kWh → ${MONETARY_UNIT}` }));
 
     expect(input().value).toBe("150");
+  });
+
+  it("réinitialise les surcharges au changement de compteur", () => {
+    const view = render(<CalculatorView />);
+    fireEvent.click(screen.getByText(/Modifier les valeurs/));
+    // ordre des champs : saisie principale, TVA, moyenne, déjà consommé
+    const cumul = () => screen.getAllByRole("spinbutton")[3] as HTMLInputElement;
+    fireEvent.change(cumul(), { target: { value: "999" } });
+    expect(cumul().value).toBe("999");
+
+    ctx.meterId = "autre-compteur";
+    view.rerender(<CalculatorView />);
+
+    expect(cumul().value).toBe("0");
+    ctx.meterId = "default-meter";
   });
 });

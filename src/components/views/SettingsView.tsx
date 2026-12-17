@@ -3,10 +3,34 @@ import { useApp } from '../../store/AppContext';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { Settings as SettingsIcon, Save, RefreshCcw, Bell } from 'lucide-react';
 import { DEFAULT_SETTINGS, DEFAULT_ALERTS } from '../../constants';
+import type { AppState } from '../../types';
 import { MONETARY_UNIT } from '../../lib/utils';
 import { Dialog } from '@capacitor/dialog';
 import { NotificationPermissionState, getNotificationPermissionState, notificationsSupported, requestNotificationPermission, sendTestNotification } from '../../lib/notifications';
 import TourLauncher from '../tour/TourLauncher';
+
+type AlertsForm = {
+  startOfMonth: boolean;
+  startOfMonthDays: number[];
+  highConsumptionThreshold: number;
+  anomalyPercentage: number;
+  toastDuration: number;
+  enableNotifications: boolean;
+  rechargeReminder: boolean;
+  rechargeReminderDays: number;
+};
+
+/** Source unique pour l'initialisation et la resynchronisation du formulaire. */
+const alertsFromSettings = (settings: AppState['settings']): AlertsForm => ({
+  startOfMonth: settings.alerts?.startOfMonth ?? DEFAULT_ALERTS.startOfMonth,
+  startOfMonthDays: settings.alerts?.startOfMonthDays ?? DEFAULT_ALERTS.startOfMonthDays,
+  highConsumptionThreshold: settings.alerts?.highConsumptionThreshold ?? DEFAULT_ALERTS.highConsumptionThreshold,
+  anomalyPercentage: settings.alerts?.anomalyPercentage ?? DEFAULT_ALERTS.anomalyPercentage,
+  toastDuration: settings.alerts?.toastDuration ?? 6,
+  enableNotifications: settings.alerts?.enableNotifications ?? false,
+  rechargeReminder: settings.alerts?.rechargeReminder ?? DEFAULT_ALERTS.rechargeReminder,
+  rechargeReminderDays: settings.alerts?.rechargeReminderDays ?? DEFAULT_ALERTS.rechargeReminderDays,
+});
 
 export default function SettingsView() {
   const { state, updateSettings, resetData, showToast } = useApp();
@@ -16,18 +40,19 @@ export default function SettingsView() {
   const [clientType, setClientType] = useState(state.settings.clientType);
   const [tva, setTva] = useState(state.settings.tva.toString());
   
-  const [alerts, setAlerts] = useState({
-    startOfMonth: state.settings.alerts?.startOfMonth ?? DEFAULT_ALERTS.startOfMonth,
-    startOfMonthDays: state.settings.alerts?.startOfMonthDays ?? DEFAULT_ALERTS.startOfMonthDays,
-    highConsumptionThreshold: state.settings.alerts?.highConsumptionThreshold ?? DEFAULT_ALERTS.highConsumptionThreshold,
-    anomalyPercentage: state.settings.alerts?.anomalyPercentage ?? DEFAULT_ALERTS.anomalyPercentage,
-    toastDuration: state.settings.alerts?.toastDuration ?? 6,
-    enableNotifications: state.settings.alerts?.enableNotifications ?? false,
-    rechargeReminder: state.settings.alerts?.rechargeReminder ?? DEFAULT_ALERTS.rechargeReminder,
-    rechargeReminderDays: state.settings.alerts?.rechargeReminderDays ?? DEFAULT_ALERTS.rechargeReminderDays,
-  });
+  const [alerts, setAlerts] = useState<AlertsForm>(() => alertsFromSettings(state.settings));
   const [tariffs, setTariffs] = useState(state.settings.tariffs || DEFAULT_SETTINGS.tariffs);
   const [exportFormat, setExportFormat] = useState(state.settings.exportFormat || "csv");
+
+  // Une synchronisation Firebase (ou une réinitialisation) peut changer les paramètres en arrière-plan :
+  // le formulaire doit refléter la nouvelle source de vérité, même s'il était déjà ouvert.
+  useEffect(() => {
+    setClientType(state.settings.clientType);
+    setTva(String(state.settings.tva));
+    setAlerts(alertsFromSettings(state.settings));
+    setTariffs(state.settings.tariffs || DEFAULT_SETTINGS.tariffs);
+    setExportFormat(state.settings.exportFormat || 'csv');
+  }, [state.settings]);
 
   const handleSave = async () => {
     const { value } = await Dialog.confirm({ title: 'Confirmation', message: "Voulez-vous enregistrer ces modifications ?" });

@@ -62,7 +62,9 @@ Ce document sert de suivi des décisions, modifications et vérifications. Les c
 
 Audit final : **17 alertes** (0 critique, 9 élevées, 7 modérées, 1 faible), contre 19 au départ et 28 après le premier retrait de paquets. Les correctifs suivants ont été appliqués sans remédiation forcée : `source-map-js` 1.2.2, `brace-expansion` 5.0.13, `@trapezedev/project` 7.1.13 (remplace `xcode` 3 / `uuid` 7), Vite 6.4.6 et suppression de `sharp` 0.32 via `@capacitor/assets` 4.
 
-Risques restants assumés, avec réexamen fixé au **2026-12-18** :
+Risques restants assumés, avec réexamen initial fixé au **2026-12-18**.
+
+**Réexamen anticipé du 17/12/2026** (voir [`REVUE-2026-12-17.md`](./REVUE-2026-12-17.md)) : de nouvelles avis ont fait passer l’audit à 20 alertes dont 2 critiques (`cross-spawn`, `websocket-driver`). `npm audit fix` sans `--force` puis les mises à jour mineures ramènent à **10 alertes, 0 critique** (4 élevées, 6 modérées). Restent : la chaîne `@grpc/grpc-js` de Firebase (correctif uniquement avec Firebase 13, rupture de compatibilité, non exposée dans le bundle web) et `node-html-parser`/`css-select`/`css-what` via `@capacitor/assets` (aucun correctif disponible, outil de génération d’icônes uniquement).
 
 | Avis | Raison de l’acceptation |
 |---|---|

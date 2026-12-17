@@ -2,6 +2,19 @@
 
 Toutes les modifications notables sont consignées dans ce fichier. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec des versions sémantiques.
 
+## [Non publié]
+
+### Fixed
+- Calculateur : les onglets `kWh → U` / `U → kWh` vident désormais la saisie ; un montant saisi dans une unité n’est plus réinterprété dans l’autre. Le bouton d’inversion reçoit une étiquette accessible.
+- Import JSON/CSV : les lignes invalides (date, kWh ou montant non numériques/négatifs) sont ignorées au lieu d’être stockées et de faire échouer l’affichage de l’historique.
+- Mois courant : `CalculatorView` et `TrancheSimulatorCard` utilisaient l’UTC ; `monthKey()` centralise désormais le mois local, également utilisé par le moteur d’énergie et les alertes.
+
+### Security
+- Nouvelles alertes npm corrigées sans rupture de compatibilité (20 → 10 alertes, 0 critique). Les deux alertes critiques `cross-spawn` et `websocket-driver` sont éliminées.
+
+### Changed
+- Mises à jour mineures/patches : Capacitor 8.7.1, `firebase-admin` 14.7.0, Vitest 5.1.2, Recharts 3.11.3, `@capgo/capacitor-social-login` 8.7.13, etc.
+
 ## [1.1.1] - 2026-11-18
 
 ### Changed

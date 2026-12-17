@@ -51,10 +51,15 @@ export default function CalculatorView() {
     }
   }, [inputValue, mode, parsedCumul, parsedAverage, manualClientType, parsedTva, state.settings.tariffs]);
 
-  const toggleMode = () => {
-    setMode(m => m === 'KWH_TO_PRICE' ? 'PRICE_TO_KWH' : 'KWH_TO_PRICE');
+  // La saisie est exprimée dans l'unité du mode courant : la changer sans la vider
+  // ferait réinterpréter le même nombre dans l'autre unité (1000 kWh -> 1000 U).
+  const switchMode = (next: Mode) => {
+    if (next === mode) return;
+    setMode(next);
     setInputValue('');
   };
+
+  const toggleMode = () => switchMode(mode === 'KWH_TO_PRICE' ? 'PRICE_TO_KWH' : 'KWH_TO_PRICE');
 
   return (
     <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
@@ -64,13 +69,13 @@ export default function CalculatorView() {
         <CardContent className="p-1">
           <div className="flex bg-slate-100 dark:bg-slate-900 rounded-xl p-1">
             <button 
-              onClick={() => setMode('KWH_TO_PRICE')}
+              onClick={() => switchMode('KWH_TO_PRICE')}
               className={cn("flex-1 py-2 text-sm font-medium rounded-lg transition-all", mode === 'KWH_TO_PRICE' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-700 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-800/50')}
             >
               kWh → {MONETARY_UNIT}
             </button>
             <button 
-              onClick={() => setMode('PRICE_TO_KWH')}
+              onClick={() => switchMode('PRICE_TO_KWH')}
               className={cn("flex-1 py-2 text-sm font-medium rounded-lg transition-all", mode === 'PRICE_TO_KWH' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-700 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-800/50')}
             >
               {MONETARY_UNIT} → kWh
@@ -101,7 +106,7 @@ export default function CalculatorView() {
             </div>
 
             <div className="flex justify-center my-2">
-              <button onClick={toggleMode} className="p-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 rounded-full hover:bg-gray-100 transition-colors text-gray-500 dark:text-gray-400">
+              <button onClick={toggleMode} aria-label="Inverser le sens de calcul" title="Inverser le sens de calcul" className="p-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 rounded-full hover:bg-gray-100 transition-colors text-gray-500 dark:text-gray-400">
                 <ArrowDownUp size={20} />
               </button>
             </div>
@@ -179,7 +184,7 @@ export default function CalculatorView() {
         (mode === 'KWH_TO_PRICE' && result.value < minAmount)
       ) && (
         <div className="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 p-3 rounded-r-lg text-sm text-amber-800 dark:text-amber-200">
-          L'achat minimum de kWh est de <strong>{minAmount.toLocaleString('fr-FR')} {MONETARY_UNIT}</strong> : un montant inférieur ne peut pas être rechargé sur le compteur.
+          Achat minimum : <strong>{minAmount.toLocaleString('fr-FR')} {MONETARY_UNIT}</strong> : un montant inférieur ne peut pas être rechargé sur le compteur.
         </div>
       )}
 

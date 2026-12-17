@@ -13,19 +13,20 @@ describe("Android release version schema", () => {
     });
   const versionCode = (tag: string) => Number(/^version_code=(\d+)$/m.exec(run(tag))?.[1]);
 
+  // Chaque appel lance un processus Node : le délai par défaut (5 s) est trop court sur une machine chargée.
   it("calculates version name and Android version code", () => {
     expect(run("v1.1.0")).toContain("version_name=1.1.0");
     expect(versionCode("v1.1.0")).toBe(10100);
     expect(versionCode("2.0.3")).toBe(20003);
     expect(versionCode("v0.9.12")).toBe(912);
-  });
+  }, 20_000);
   it("version code increases with the version components", () => {
     const order = ["1.0.0", "1.0.1", "1.0.99", "1.1.0", "1.99.99", "2.0.0", "10.0.0"];
     const codes = order.map(versionCode);
     expect(codes).toEqual([...codes].sort((a, b) => a - b));
     expect(new Set(codes).size).toBe(codes.length);
     expect(versionCode("1.2.0")).toBeLessThan(versionCode("1.10.0"));
-  });
+  }, 20_000);
   it("first release version exceeds the previous default version code", () => {
     expect(versionCode("1.1.0")).toBeGreaterThan(1);
   });

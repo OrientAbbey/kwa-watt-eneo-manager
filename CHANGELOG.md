@@ -2,6 +2,15 @@
 
 Toutes les modifications notables sont consignées dans ce fichier. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec des versions sémantiques.
 
+## [Non publié]
+
+### Fixed
+- Les surcharges manuelles du calculateur, du simulateur de tranche et des paramètres sont resynchronisées au changement de compteur ou de paramètres distants, au lieu de rester figées sur les valeurs d’un autre contexte.
+- Les rappels de recharge passent par une file d’exécution : une désactivation ne peut plus être suivie d’une replanification déjà lancée.
+
+### Changed
+- Actions GitHub migrées : `checkout@v7`, `setup-node@v7`, `setup-java@v6`, `setup-gradle@v6`, `upload-artifact@v7`.
+
 ## [1.1.2] - 2026-12-17
 
 ### Fixed

@@ -1,4 +1,5 @@
 import { AppAlert } from "./alerts";
+import { monthKey } from "./utils";
 
 /**
  * Notifications système des alertes (zone de notification Android). Planificateur PUR, sans Capacitor, testé.
@@ -53,7 +54,7 @@ export interface AlertNotificationActions {
   nextPosted: PostedState;
 }
 
-export const periodKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+export const periodKey = (d: Date) => monthKey(d);
 
 export function planAlertNotifications(input: {
   alerts: AppAlert[];

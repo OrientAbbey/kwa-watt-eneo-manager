@@ -1,5 +1,6 @@
 import { Consumption, EmergencyCredit, Recharge } from "../types";
 import { EMERGENCY_CREDIT_KWH } from "./eneo";
+import { monthKey } from "./utils";
 
 /**
  * Logique du crédit d'urgence (code 811 sur le compteur) : c'est un PRÊT de 10 kWh, déduit automatiquement
@@ -72,7 +73,7 @@ interface MeterLike {
 
 /** Calcul unique partagé par le tableau de bord et le planificateur de rappels (mêmes chiffres partout). */
 export function computeEnergyStatus(meter: MeterLike, now: Date = new Date()): EnergyStatus {
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const month = monthKey(now);
   const sorted = [...meter.consumptions].sort((a, b) => a.date.localeCompare(b.date));
   const last6 = sorted.slice(-6);
   const average6Months = last6.length === 0 ? 0 : last6.reduce((a, c) => a + c.kwh, 0) / last6.length;

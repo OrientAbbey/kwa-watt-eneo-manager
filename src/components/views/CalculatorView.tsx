@@ -3,7 +3,7 @@ import { useApp } from '../../store/AppContext';
 import { calculateKwh, calculatePrice, calculateAverageConsumption } from '../../lib/eneo';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { ArrowDownUp, Info } from 'lucide-react';
-import { cn, sortByDate, MONETARY_UNIT } from '../../lib/utils';
+import { cn, sortByDate, MONETARY_UNIT, monthKey } from '../../lib/utils';
 import { Consumption } from '../../types';
 import TrancheSimulatorCard from '../features/TrancheSimulatorCard';
 import { useRemoteConfig } from '../../store/RemoteConfigContext';
@@ -18,7 +18,7 @@ export default function CalculatorView() {
   const [inputValue, setInputValue] = useState<string>('');
   
   // Calculate running values
-  const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+  const currentMonth = monthKey();
   const autoCumulConsom = currentMeter.consumptions.find(c => c.date === currentMonth)?.kwh || 0;
   
   const sortedConsumptions = useMemo(() => 

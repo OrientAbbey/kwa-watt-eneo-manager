@@ -3,6 +3,10 @@ import { twMerge } from "tailwind-merge";
 
 export const MONETARY_UNIT = 'U';
 
+/** Clé `AAAA-MM` du mois de la date, en heure LOCALE (jamais UTC : en UTC+1, le 1er à 00h est encore le mois précédent en UTC). */
+export const monthKey = (d: Date = new Date()): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

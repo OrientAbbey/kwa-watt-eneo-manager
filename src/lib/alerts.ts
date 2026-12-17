@@ -1,4 +1,5 @@
 import { AppState, MeterData } from '../types';
+import { monthKey } from './utils';
 
 export interface AppAlert {
   id: 'start' | 'high' | 'anomaly';
@@ -9,7 +10,7 @@ export interface AppAlert {
 
 function monthString(date: Date, offsetMonths = 0): string {
   const d = new Date(date.getFullYear(), date.getMonth() - offsetMonths, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  return monthKey(d);
 }
 
 export function getAlerts(state: AppState, meter: MeterData, now: Date = new Date()): AppAlert[] {

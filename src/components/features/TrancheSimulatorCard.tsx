@@ -3,14 +3,14 @@ import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/Card";
 import { useApp } from "../../store/AppContext";
 import { simulateNextTranche } from "../../lib/simulator";
-import { cn, MONETARY_UNIT } from "../../lib/utils";
+import { cn, MONETARY_UNIT, monthKey } from "../../lib/utils";
 
 const fmtRange = (min: number, max: number) => `${min}–${Number.isFinite(max) ? max : "+"} kWh`;
 
 /** Simulateur « changement de tranche » : jusqu'où puis-je consommer ce mois-ci sans changer de tranche ? */
 export default function TrancheSimulatorCard() {
   const { state, currentMeter } = useApp();
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const currentMonth = monthKey();
   const thisMonthActual = currentMeter.consumptions.find((c) => c.date === currentMonth)?.kwh ?? 0;
 
   // Mois précédents, du plus récent au plus ancien (le 6e mois sort de la fenêtre quand le mois courant y entre)

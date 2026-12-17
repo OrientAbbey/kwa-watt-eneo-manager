@@ -1,5 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { sortByDate } from './utils';
+import { monthKey, sortByDate } from './utils';
+
+describe('monthKey', () => {
+  it('utilise le mois local, pas le mois UTC', () => {
+    // 23h30 locales le 31 décembre : UTC est déjà le 1er janvier.
+    expect(monthKey(new Date(2025, 11, 31, 23, 30))).toBe('2025-12');
+    expect(monthKey(new Date(2026, 0, 1, 0, 30))).toBe('2026-01');
+  });
+
+  it('padde le mois sur deux chiffres', () => {
+    expect(monthKey(new Date(2026, 8, 15))).toBe('2026-09');
+  });
+});
 
 describe('sortByDate', () => {
   const items = [

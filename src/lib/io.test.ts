@@ -98,4 +98,38 @@ describe('parseExport JSON', () => {
   it('rejects JSON without data collections', () => {
     expect(parseExport('{"foo": 1}')).toBeNull();
   });
+
+  it('ignore les entrées JSON invalides au lieu de les stocker', () => {
+    const parsed = parseExport(JSON.stringify({
+      consumptions: [
+        { id: 'ok', date: '2024-05', kwh: 120 },
+        { id: 'bad', date: '2024-05', kwh: '120' },
+        { id: 'neg', date: '2024-05', kwh: -5 },
+        { id: 'date', date: 'mai 2024', kwh: 10 },
+        null,
+      ],
+      recharges: [
+        { id: 'r1', date: '2024-05-10', kwh: 55 },
+        { id: 'r2', date: '2024-05-11', kwh: 20, montant: 'abc' },
+      ],
+    }));
+    expect(parsed!.consumptions).toEqual([{ id: 'ok', date: '2024-05', kwh: 120 }]);
+    expect(parsed!.recharges).toEqual([{ id: 'r1', date: '2024-05-10', kwh: 55, montant: 0 }]);
+  });
+});
+
+describe('parseExport : validateur CSV', () => {
+  it('ignore une ligne dont le montant n’est pas un nombre', () => {
+    const parsed = parseExport(
+      'type,id,date,kwh,montant\nrecharge,r1,2024-05-10,55.2,abc\nrecharge,r2,2024-05-11,20,3000'
+    );
+    expect(parsed!.recharges).toEqual([{ id: 'r2', date: '2024-05-11', kwh: 20, montant: 3000 }]);
+  });
+
+  it('ignore une ligne dont le kWh est vide ou négatif', () => {
+    const parsed = parseExport(
+      'type,id,date,kwh,montant\nconsommation,c1,2024-05,,\nconsommation,c2,2024-05,-3,\nconsommation,c3,2024-05,90,'
+    );
+    expect(parsed!.consumptions).toEqual([{ id: 'c3', date: '2024-05', kwh: 90 }]);
+  });
 });

@@ -27,23 +27,58 @@ export function serializeExport(data: ExportData, format: 'csv' | 'json'): strin
 
 export type ParsedExport = ExportData | null;
 
+const isDateKey = (value: unknown): value is string =>
+  typeof value === 'string' && /^\d{4}-\d{2}(?:-\d{2})?$/.test(value);
+
+const isPositiveNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+const readId = (value: unknown): string =>
+  typeof value === 'string' && value.trim() ? value : uuidv4();
+
+/** Un montant absent reste autorisé (0), mais un montant présent doit être un nombre valide. */
+const readMontant = (value: unknown): number | null => {
+  if (value === undefined || value === null || value === '') return 0;
+  const amount = typeof value === 'string' ? Number(value.trim()) : value;
+  return isPositiveNumber(amount) ? amount : null;
+};
+
 export function parseExport(text: string): ParsedExport {
   const trimmed = text.trim();
   if (!trimmed) return null;
 
   if (trimmed.startsWith('{')) {
     try {
-      const data = JSON.parse(trimmed);
-      if (data.consumptions || data.recharges) {
-        return {
-          consumptions: data.consumptions || [],
-          recharges: data.recharges || [],
-        };
-      }
+      const parsed: unknown = JSON.parse(trimmed);
+      if (typeof parsed !== 'object' || parsed === null) return null;
+      const data = parsed as Record<string, unknown>;
+      if (!('consumptions' in data) && !('recharges' in data)) return null;
+
+      // Un fichier importé est une entrée non fiable : on ignore les lignes invalides plutôt
+      // que de stocker des valeurs qui feront échouer `toFixed()` / `toLocaleString()` plus tard.
+      const consumptions: Consumption[] = Array.isArray(data.consumptions)
+        ? data.consumptions.flatMap((item: unknown): Consumption[] => {
+            if (typeof item !== 'object' || item === null) return [];
+            const row = item as Record<string, unknown>;
+            if (!isDateKey(row.date) || !isPositiveNumber(row.kwh)) return [];
+            return [{ id: readId(row.id), date: row.date, kwh: row.kwh }];
+          })
+        : [];
+
+      const recharges: Recharge[] = Array.isArray(data.recharges)
+        ? data.recharges.flatMap((item: unknown): Recharge[] => {
+            if (typeof item !== 'object' || item === null) return [];
+            const row = item as Record<string, unknown>;
+            const montant = readMontant(row.montant);
+            if (!isDateKey(row.date) || !isPositiveNumber(row.kwh) || montant === null) return [];
+            return [{ id: readId(row.id), date: row.date, kwh: row.kwh, montant }];
+          })
+        : [];
+
+      return { consumptions, recharges };
     } catch {
       return null;
     }
-    return null;
   }
 
   const lines = trimmed.split('\n').map(l => l.trim()).filter(Boolean);
@@ -58,12 +93,15 @@ export function parseExport(text: string): ParsedExport {
     const type = cols[0];
     const id = cols[1] || uuidv4();
     const date = cols[2];
-    const kwh = parseFloat(cols[3]);
+    const kwh = cols[3].trim() === '' ? NaN : Number(cols[3]);
 
-    if (type === 'consommation' && date && !isNaN(kwh)) {
+    if (!isDateKey(date) || !isPositiveNumber(kwh)) continue;
+
+    if (type === 'consommation') {
       consumptions.push({ id, date, kwh });
-    } else if (type === 'recharge' && date && !isNaN(kwh)) {
-      const montant = parseFloat(cols[4] || '0');
+    } else if (type === 'recharge') {
+      const montant = readMontant(cols[4] === undefined ? undefined : cols[4].trim());
+      if (montant === null) continue;
       recharges.push({ id, date, kwh, montant });
     }
   }

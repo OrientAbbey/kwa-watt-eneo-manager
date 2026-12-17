@@ -38,7 +38,7 @@ export function useAlertScheduler() {
   // Rappels de recharge (compteur actif ; les rappels d'un autre compteur sont remplacés au changement)
   useEffect(() => {
     if (!enabled || !alertsCfg.rechargeReminder) {
-      cancelRechargeReminders();
+      cancelRechargeReminders().catch((e) => console.error("Annulation des rappels impossible", e));
       return;
     }
     const timer = setTimeout(() => {

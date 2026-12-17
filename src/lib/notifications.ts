@@ -329,7 +329,23 @@ const loadScheduled = (): ScheduledMap => {
  * appeler cette fonction à chaque modification des données est donc sans danger (jamais de doublon).
  * Un rappel déjà délivré pour la même échéance n'est pas renvoyé.
  */
-export async function syncRechargeReminders(plans: ReminderPlan[], now: number = Date.now()): Promise<void> {
+/**
+ * Les rappels passent par une file dédiée, comme les alertes : sans elle, une désactivation pouvait annuler
+ * les rappels pendant qu'une replanification déjà lancée les réinstallait juste après.
+ */
+let reminderChain: Promise<unknown> = Promise.resolve();
+
+const enqueueReminder = (task: () => Promise<void>): Promise<void> => {
+  const run = reminderChain.then(task);
+  reminderChain = run.catch(() => undefined);
+  return run;
+};
+
+export function syncRechargeReminders(plans: ReminderPlan[], now: number = Date.now()): Promise<void> {
+  return enqueueReminder(() => doSyncRechargeReminders(plans, now));
+}
+
+async function doSyncRechargeReminders(plans: ReminderPlan[], now: number): Promise<void> {
   if (!isNativePlatform) return;
   if (!(await hasNativePermission())) return;
   await ensureNotificationChannel();
@@ -363,7 +379,11 @@ export async function syncRechargeReminders(plans: ReminderPlan[], now: number =
   } catch { /* sans conséquence */ }
 }
 
-export async function cancelRechargeReminders(): Promise<void> {
+export function cancelRechargeReminders(): Promise<void> {
+  return enqueueReminder(doCancelRechargeReminders);
+}
+
+async function doCancelRechargeReminders(): Promise<void> {
   if (!isNativePlatform) return;
   try {
     await LocalNotifications.cancel({ notifications: REMINDER_IDS.map((id) => ({ id })) });

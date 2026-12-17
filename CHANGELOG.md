@@ -2,7 +2,7 @@
 
 Toutes les modifications notables sont consignées dans ce fichier. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), avec des versions sémantiques.
 
-## [Non publié]
+## [1.1.2] - 2026-12-17
 
 ### Fixed
 - Calculateur : les onglets `kWh → U` / `U → kWh` vident désormais la saisie ; un montant saisi dans une unité n’est plus réinterprété dans l’autre. Le bouton d’inversion reçoit une étiquette accessible.

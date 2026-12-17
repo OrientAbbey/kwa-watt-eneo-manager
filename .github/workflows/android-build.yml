@@ -39,7 +39,7 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v6
       with:
-        gradle-version: '8.14.9'
+        gradle-version: '9.9.4'
 
     - name: Install npm dependencies
       run: npm ci
